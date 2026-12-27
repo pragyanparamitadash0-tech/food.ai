@@ -1,0 +1,6 @@
+{
+  "name": "FoodScan",
+  "description": "Ingredient transparency, personalised dietary allergen intelligence, and label research platform powered by PostgreSQL, Open Food Facts, and label OCR.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: #f6f1e8;
+    color: #1c1917;
+    transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html.dark body {
+    background-color: #0d1321;
+    color: #f2ede4;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #a14d24;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Frosted glass panels tuned for both Floating Crumbs and Starlit Gazing */
+.glass-panel {
+  background: rgba(252, 249, 243, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(120, 102, 82, 0.2);
+}
+
+.dark .glass-panel {
+  background: rgba(18, 25, 42, 0.68);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(235, 224, 204, 0.14);
+}
+
+/* Ember-frosted surface strictly for the 2-column allergen warning table */
+.ember-frosted {
+  background: linear-gradient(
+    135deg,
+    rgba(248, 224, 208, 0.88) 0%,
+    rgba(241, 209, 189, 0.82) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(164, 72, 34, 0.34);
+}
+
+.dark .ember-frosted {
+  background: linear-gradient(
+    135deg,
+    rgba(66, 30, 19, 0.86) 0%,
+    rgba(46, 22, 16, 0.84) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(217, 119, 69, 0.38);
+}
+
+/* Subtle ambient particles for Floating Crumbs & Starlit Gazing */
+@keyframes ambientFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(8px, -14px, 0) scale(1.08);
+    opacity: 0.72;
+  }
+}
+
+@keyframes ambientTwinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.15);
+  }
+}
+
+.crumb-particle {
+  animation: ambientFloatSlow var(--duration, 18s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.star-particle {
+  animation: ambientTwinkle var(--duration, 7s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crumb-particle,
+  .star-particle {
+    animation: none;
+  }
+}
+
+/* Antique parchment readability wrapper */
+.parchment-report {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(92, 62, 34, 0.35);
+}
+
+.parchment-scrim {
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(247, 236, 214, 0.62) 0%,
+    rgba(225, 202, 164, 0.56) 65%,
+    rgba(110, 74, 38, 0.42) 100%
+  );
+}
