@@ -38,6 +38,11 @@ export function ProductReportView({
   const [reviewBody, setReviewBody] = useState('');
   const [reviewMsg, setReviewMsg] = useState<string | null>(null);
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [editingReviewId, setEditingReviewId] = useState<number | null>(null);
+  const [editRating, setEditRating] = useState(4);
+  const [editTitle, setEditTitle] = useState('');
+  const [editBody, setEditBody] = useState('');
+  const [editReviewMsg, setEditReviewMsg] = useState<string | null>(null);
 
   // Correction state
   const [corrField, setCorrField] = useState('Ingredients');
@@ -121,6 +126,29 @@ export function ProductReportView({
     }
   };
 
+  const handleStartEditReview = (review: ProductReport['reviews'][number]) => {
+    setEditingReviewId(review.id);
+    setEditRating(review.rating);
+    setEditTitle(review.title);
+    setEditBody(review.body);
+    setEditReviewMsg(null);
+  };
+
+  const handleSaveReview = async (e: React.FormEvent, reviewId: number) => {
+    e.preventDefault();
+    if (!isAuthenticated) { onRequireLogin(); return; }
+    setEditReviewMsg(null);
+    try {
+      const res = await authFetch('/api/reviews/' + reviewId, {
+        method: 'PATCH',
+        body: JSON.stringify({ rating: editRating, title: editTitle, body: editBody }),
+      });
+      const json = await res.json();
+      if (!res.ok) { setEditReviewMsg(json.error || 'Could not update review.'); return; }
+      setEditingReviewId(null);
+      await loadReport();
+    } catch { setEditReviewMsg('Network error updating review.'); }
+  };
   const handleDeleteReview = async (reviewId: number) => {
     if (!isAuthenticated) return;
     await authFetch(`/api/reviews/${reviewId}`, { method: 'DELETE' });
@@ -603,6 +631,11 @@ export function ProductReportView({
                         <span className="tabular-nums">{rev.helpfulCount}</span>
                       </button>
                       {rev.isAuthor && (
+                        <button type="button" onClick={() => handleStartEditReview(rev)} aria-label="Edit review" className="rounded-md px-2 py-1 text-[11px] text-stone-600 hover:bg-stone-200/60 dark:text-stone-300">
+                          Edit
+                        </button>
+                      )}
+                      {rev.isAuthor && (
                         <button
                           type="button"
                           onClick={() => void handleDeleteReview(rev.id)}
@@ -614,7 +647,24 @@ export function ProductReportView({
                       )}
                     </div>
                   </div>
-                  <p className="text-sm text-stone-700 dark:text-stone-300">{rev.body}</p>
+                  {editingReviewId === rev.id ? (
+                    <form onSubmit={(e) => void handleSaveReview(e, rev.id)} className="mt-3 space-y-2 rounded-md border border-stone-300/70 p-3 dark:border-stone-700">
+                      <label className="block text-xs text-stone-600 dark:text-stone-300">Rating
+                        <select value={editRating} onChange={(e) => setEditRating(Number(e.target.value))} className="ml-2 rounded border px-2 py-1 dark:bg-slate-900">
+                          {[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}/5</option>)}
+                        </select>
+                      </label>
+                      <input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} maxLength={120} placeholder="Review title (optional)" className="w-full rounded border px-3 py-2 text-xs dark:bg-slate-900" />
+                      <textarea value={editBody} onChange={(e) => setEditBody(e.target.value)} minLength={5} maxLength={1500} required rows={3} className="w-full rounded border px-3 py-2 text-xs dark:bg-slate-900" />
+                      {editReviewMsg && <p className="text-xs text-red-700">{editReviewMsg}</p>}
+                      <div className="flex gap-2">
+                        <button type="submit" className="rounded bg-stone-900 px-3 py-1.5 text-xs text-white dark:bg-stone-100 dark:text-stone-900">Save changes</button>
+                        <button type="button" onClick={() => setEditingReviewId(null)} className="rounded border px-3 py-1.5 text-xs">Cancel</button>
+                      </div>
+                    </form>
+                  ) : (
+                    <p className="text-sm text-stone-700 dark:text-stone-300">{rev.body}</p>
+                  )}
                 </div>
               ))}
             </div>

@@ -678,11 +678,11 @@ export function evaluateAllergenAssessment(params: {
         status: productVerificationStatus,
       });
     }
-    if (!precautionaryText && !declaredAllergensText && restrictionItems.length > 0) {
+    if (!precautionaryText && restrictionItems.length > 0) {
       insufficientFindings.push({
-        term: 'No separate allergen statement',
-        matchedRestriction: 'Precautionary info',
-        evidence: 'Source does not provide a separate declared or may-contain allergen statement.',
+        term: 'Precautionary statement unavailable',
+        matchedRestriction: 'May-contain information',
+        evidence: 'The source record does not contain a separate precautionary statement. This is missing information, not confirmation that the physical label has no warning.',
         source: sourceName,
         status: 'UNKNOWN',
       });
@@ -709,7 +709,7 @@ export function evaluateAllergenAssessment(params: {
   const mayContainStatusKind: AllergenTableRow['statusKind'] =
     mayContainFindings.length > 0
       ? 'finding'
-      : !hasAnyLabelInfo && !precautionaryText?.trim()
+      : !precautionaryText?.trim()
         ? 'unavailable'
         : 'none';
   const mayContainDynamicSummary =
@@ -717,9 +717,7 @@ export function evaluateAllergenAssessment(params: {
       ? ''
       : precautionaryText && precautionaryText.trim()
         ? `No matching finding — label states "${precautionaryText}", which does not match your saved restrictions.`
-        : !hasAnyLabelInfo
-          ? `Information unavailable — no label or precautionary text recorded in ${sourceName}.`
-          : `No precautionary statement found on ${sourceName}. Cross-contamination cannot be ruled out.`;
+        : `Information unavailable — ${sourceName} does not provide a separate precautionary statement. Cross-contamination cannot be ruled out.`;
 
   const concernHasConflict = conflictingClaims.length > 0;
   const concernStatusKind: AllergenTableRow['statusKind'] = concernHasConflict

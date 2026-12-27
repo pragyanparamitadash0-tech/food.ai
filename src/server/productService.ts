@@ -828,7 +828,9 @@ function scoreAlternativeCandidate(params: {
         : 'Review unmapped terms on the actual label.';
     }
   } else if (hasIngredients && (hasMayContain || hasConcern)) {
-    tier = 2;
+    // A relevant precautionary warning or possible restriction is an Explore-only candidate,
+    // never a Good Option. Ratings and category similarity must not override this warning.
+    tier = 3;
     compatibilityStatus = 'POSSIBLE_CONCERN';
     compatibilityLabel = hasMayContain ? 'Precautionary warning disclosed' : 'Needs verification';
     reason = hasMayContain

@@ -517,7 +517,7 @@ app.post('/api/ocr/commit', requireAuth, async (req: AuthRequest, res) => {
         nutrition: d.nutrition
           ? {
               basis:
-                d.nutritionBasis === 'per_100g' || d.nutritionBasis === 'per_serving'
+                d.nutritionBasis === 'per_100g' || d.nutritionBasis === 'per_serving' || d.nutritionBasis === 'per_package'
                   ? d.nutritionBasis
                   : 'unknown',
               energyKcal: d.nutrition.energyKcal ?? null,
