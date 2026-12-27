@@ -76,8 +76,10 @@ test('Indian product filter accepts GS1 India 890 barcodes and rejects foreign p
   assert.equal(isIndianBarcode('5410126706970'), false); // Lotus Biscoff (Belgium)
   assert.equal(isIndianBarcode('4088600526010'), false); // EU/Germany
   assert.equal(isIndianBarcode('0030000169766'), false); // US Quaker
-  assert.equal(isIndianProduct({ barcode: '8901063093522' }), true);
-  assert.equal(isIndianProduct({ barcode: '5410126706970' }), false);
+  assert.equal(isIndianProduct({ barcode: '8901063093522', countriesTags: ['en:india'] }), true);
+  assert.equal(isIndianProduct({ barcode: '5410126706970', countriesTags: ['en:india'] }), true);
+  assert.equal(isIndianProduct({ barcode: '8901063093522', countriesTags: ['en:france'] }), false);
+  assert.equal(isIndianProduct({ barcode: '8901063093522', countriesTags: [] }), false);
 });
 
 test('tokenizer preserves parenthesised sub-ingredients in original order', () => {
@@ -176,7 +178,8 @@ test('milk and nuts profile highlights both skimmed milk powder and hazelnuts', 
 
   const mayContain = assessment.rows[1];
   assert.equal(mayContain.triggered, false);
-  assert.match(mayContain.dynamicSummary, /No precautionary statement found/i);
+  assert.equal(mayContain.statusKind, 'unavailable');
+  assert.match(mayContain.dynamicSummary, /does not provide a separate precautionary statement/i);
 });
 
 test('non-conflicting profile receives dynamic product-specific clear summaries', () => {
@@ -277,6 +280,20 @@ test('raw-text safety sweep catches peanuts inside long unsplit OCR ingredient b
 
   assert.equal(assessment.rows[0].triggered, true);
   assert.ok(assessment.rows[0].findings.some((f) => f.matchedRestriction === 'nuts'));
+});
+
+test('Open Food Facts keeps explicit allergen declarations separate from ingredient inference', () => {
+  const mapped = mapOffProduct({
+    code: '3017620422003',
+    product_name: 'Example spread',
+    allergens: 'en:milk,en:nuts,en:soybeans',
+    allergens_tags: ['en:milk', 'en:nuts', 'en:soybeans'],
+    allergens_from_ingredients: 'en:nuts, hazelnuts',
+  });
+  assert.ok(mapped);
+  assert.match(mapped.declaredAllergensText ?? '', /milk/i);
+  assert.match(mapped.declaredAllergensText ?? '', /soybeans/i);
+  assert.doesNotMatch(mapped.declaredAllergensText ?? '', /hazelnuts/i);
 });
 
 test('Open Food Facts mapper keeps missing nutrition values as null', () => {
