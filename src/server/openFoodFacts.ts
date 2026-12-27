@@ -47,7 +47,8 @@ export function isValidBarcode(code: string): boolean {
 }
 
 /**
- * Checks whether a barcode belongs to GS1 India (prefix 890).
+ * Checks whether a barcode uses a GS1 India-allocated prefix (890).
+ * This is not evidence of manufacturing country, brand origin, or market availability.
  */
 export function isIndianBarcode(code: string | null | undefined): boolean {
   if (!code) return false;
@@ -55,14 +56,17 @@ export function isIndianBarcode(code: string | null | undefined): boolean {
 }
 
 /**
- * Strict Indian-brand/market check: requires a GS1 India (890...) barcode.
- * Foreign barcodes (e.g. 301 France, 541 Belgium, 408 Germany, 003 USA) are excluded.
+ * Checks Open Food Facts country metadata for India-market availability.
+ * GS1 barcode prefixes are intentionally not used as country-of-origin evidence.
  */
 export function isIndianProduct(item: {
   barcode?: string | null;
   countriesTags?: string[] | null;
 }): boolean {
-  return isIndianBarcode(item.barcode);
+  return (item.countriesTags ?? []).some((tag) => {
+    const normalized = String(tag).toLowerCase().replace(/^[a-z]{2}:/, '').replace(/-/g, ' ').trim();
+    return normalized === 'india';
+  });
 }
 
 function toNumberOrNull(v: unknown): number | null {
@@ -172,11 +176,10 @@ export function mapOffProduct(raw: Record<string, unknown>, fallbackBarcode?: st
         : typeof raw.ingredients_text === 'string' && raw.ingredients_text.trim()
           ? raw.ingredients_text.trim()
           : null,
+    // Keep explicit label declarations separate from allergens inferred from ingredient parsing.
     declaredAllergensText:
-      (typeof raw.allergens_from_ingredients === 'string' &&
-      raw.allergens_from_ingredients.trim()
-        ? raw.allergens_from_ingredients.trim()
-        : null) ?? cleanAllergenTags(raw.allergens_tags),
+      (typeof raw.allergens === 'string' && raw.allergens.trim() ? raw.allergens.trim() : null) ??
+      cleanAllergenTags(raw.allergens_tags),
     precautionaryText:
       (typeof raw.traces === 'string' && raw.traces.trim() ? raw.traces.trim() : null) ??
       cleanAllergenTags(raw.traces_tags),
@@ -255,7 +258,7 @@ const OFF_SEARCH_FIELDS = [
   'serving_size',
   'ingredients_text_en',
   'ingredients_text',
-  'allergens_from_ingredients',
+  'allergens',
   'allergens_tags',
   'traces',
   'traces_tags',
